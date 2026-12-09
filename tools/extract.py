@@ -11,7 +11,7 @@ from scipy import ndimage
 
 FI = '/home/user/dl/fi/package/flags/4x3/'
 BUILD = '/home/user/build/'
-OUT = '/home/user/geo/games/flag-fusion/assets/'
+OUT = '/home/user/geogiant/games/flag-fusion/assets/'
 W, H = 1280, 960
 GRAY = np.array([128, 128, 128], dtype=np.float32)
 
@@ -91,6 +91,10 @@ def extract(meta):
             kd = np.min([np.abs(real - kc).max(axis=-1) for kc in keys], axis=0)
             diff = np.minimum(kd, 255)
         mask = diff > m.get('th', 48)
+        if m.get('oval'):
+            x0, y0, x1, y1 = boxes_px(m['bb'])[0]
+            yy, xx = np.mgrid[0:H, 0:W]
+            mask = (((xx - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2 + ((yy - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2) <= 1
         boxes = boxes_px(m['bb'])
         if boxes:
             lim = np.zeros_like(mask)
@@ -105,6 +109,12 @@ def extract(meta):
             thick = ndimage.maximum(dt, lab, range(1, n + 1))
             keep = np.isin(lab, np.nonzero((sizes >= 60) & (np.array(thick) >= m.get('dt', 3.5)))[0] + 1)
             mask = keep
+        if m.get('fill'):
+            if m['fill'] is not True:
+                n_close = int(m['fill'])
+                closed = ndimage.binary_closing(np.pad(mask, n_close), iterations=n_close)[n_close:-n_close, n_close:-n_close]
+                mask = mask | ndimage.binary_fill_holes(closed)
+            mask = ndimage.binary_fill_holes(mask)
         # pick up anti-aliased rims
         soft = ndimage.binary_dilation(mask, iterations=2) & (diff > 16)
         mask = mask | soft

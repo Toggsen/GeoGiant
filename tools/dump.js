@@ -1,7 +1,7 @@
 // writes my structure renders (own palette) at 1280x960 for comparison, plus data json
 const path = require('path');
-const S = require('/home/user/geo/games/flag-fusion/js/structure.js');
-const D = require('/home/user/geo/games/flag-fusion/js/countries.js');
+const S = require('/home/user/geogiant/games/flag-fusion/js/structure.js');
+const D = require('/home/user/geogiant/games/flag-fusion/js/countries.js');
 const fs = require('fs');
 const out = '/home/user/build/struct';
 fs.mkdirSync(out, { recursive: true });
@@ -26,7 +26,7 @@ for (const c of D.COUNTRIES) {
   if (SNAP[c.code]) c.P = c.P.map(([n, h], i) => [n, SNAP[c.code][i] || h]);
   const colors = c.P.map((p) => p[1]);
   fs.writeFileSync(path.join(out, c.code + '.svg'), S.renderSVG(c.L, colors, 1280, 960, { background: '#808080' }));
-  meta.push({ code: c.code, name: c.name, P: c.P, E: c.E, bb: c.bb || null, key: c.key === undefined ? null : c.key, th: c.th, dt: c.dt, a: c.a || [0.5, 0.5, 0.5], k: S.slotCount(c.L) });
+  meta.push({ code: c.code, name: c.name, P: c.P, E: c.E, bb: c.bb || null, key: c.key === undefined ? null : c.key, th: c.th, dt: c.dt, fill: c.fill || false, oval: !!c.oval, a: c.a || [0.5, 0.5, 0.5], k: S.slotCount(c.L) });
 }
 fs.writeFileSync('/home/user/build/meta.json', JSON.stringify(meta));
 fs.writeFileSync('/home/user/build/snaps.txt', snaps.join('\n')); console.log('dumped', meta.length, 'snaps', snaps.length);

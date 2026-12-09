@@ -294,6 +294,14 @@
     vc: { bb: [0.3, 0.15, 0.7, 0.85] }, us: { bb: [0, 0, 0.57, 0.54], key: [2] }, vu: { bb: [0.03, 0.33, 0.235, 0.67], key: [3] },
   };
   for (const c of list) if (FIX[c.code]) Object.assign(c, FIX[c.code]);
+  // coats of arms and seals: areas they enclose belong to the emblem, even where they match the field colour
+  const FILL = ['et', 'eg', 'mx', 'gt', 'sv', 'ni', 'py', 'bo', 'ec', 'ad', 'md', 'es', 'pt', 'sm', 'hr', 'sk', 'rs', 'me', 'si', 'va',
+    'do', 'bz', 'gq', 'ke', 'sz', 'lk', 'zm', 'zw', 'mz', 'dm', 'kh', 'af', 'ug'];
+  for (const c of list) if (FILL.includes(c.code)) c.fill = true;
+  // seals drawn on a field-coloured ground with gaps in their outline: close the gaps first (pixels at 1280px)
+  for (const [code, px] of [['eg', 14], ['mx', 10], ['gt', 12], ['sv', 10], ['ni', 10]]) list.find((c) => c.code === code).fill = px;
+  // Paraguay's round seal is cut out as a whole disc
+  Object.assign(list.find((c) => c.code === 'py'), { bb: [0.414, 0.385, 0.586, 0.615], oval: true, fill: false });
 
   // emblem groups that hold more than one country get a readable label for the result screen
   const GROUP_LABELS = {

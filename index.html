@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GeoGiant</title>
+<meta name="claude:search" content="GeoGiant is a small website of geography quiz games. Its home page lists the games as cards, starting with Flag Fusion, where one flag is stitched together from three countries and the player names each part. A bold red header sits over a white page with a live preview flag on each game card.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%222%22 width=%223%22 height=%2228%22 rx=%221.5%22 fill=%22%236d737b%22/%3E%3Cpath d=%22M7 4h20v14H7z%22 fill=%22%23e0301e%22/%3E%3Cpath d=%22M7 11h20v7H7z%22 fill=%22%23ffc400%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE playful game portal, same voice as the games
+   IDEA a parade ground of flags: each game is a flag-topped card
+   PICTURE a live fused flag on the Flag Fusion card, redrawn on every visit
+   COLOUR white ground, signal red band, ink black; night is deep slate
+   TYPE Archivo 800 display + Inter text
+   LAYOUT red title band, then a grid of game cards; one column on phones */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121417);--ink:light-dark(#15171a,#eef0f2);--soft:light-dark(#5b6168,#a3a9b0);--line:light-dark(#dfe2e6,#2c3137);--panel:light-dark(#f4f5f7,#1b1f24);--red:#e0301e}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,-apple-system,"Segoe UI",sans-serif;overflow-x:clip}
+.band{padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+header{background:var(--red);color:#fff;padding-top:clamp(28px,5vw,56px);padding-bottom:clamp(28px,5vw,56px)}
+header .in{max-width:1180px;margin:0 auto}
+h1{font:800 clamp(40px,7vw,72px)/1 Archivo,Inter,sans-serif;letter-spacing:-.03em;margin:0}
+header p{margin:10px 0 0;font-size:18px;max-width:46ch;opacity:.95}
+main{padding-top:clamp(24px,4vw,48px);padding-bottom:56px}
+main .in{max-width:1180px;margin:0 auto}
+h2{font:700 24px/1.2 Archivo,Inter,sans-serif;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:20px}
+.card{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--panel);color:inherit;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease}
+a.card:hover{transform:translateY(-3px);box-shadow:0 12px 28px rgba(0,0,0,.12)}
+a.card:focus-visible{outline:3px solid var(--red);outline-offset:3px}
+.pic{aspect-ratio:3/2;background:var(--bg);position:relative}
+.pic svg{display:block;width:100%;height:100%}
+.body{padding:16px 18px 18px}
+.body h3{font:800 22px/1.15 Archivo,Inter,sans-serif;margin:0 0 4px}
+.body p{margin:0;color:var(--soft)}
+.play{display:inline-block;margin-top:12px;font-weight:700;color:var(--red)}
+.soon{border-style:dashed;background:transparent}
+.soon .pic{display:grid;place-items:center;color:var(--soft);font:700 18px/1 Archivo,Inter,sans-serif;background:repeating-linear-gradient(135deg,transparent 0 14px,color-mix(in srgb,var(--ink) 5%,transparent) 14px 28px)}
+footer{border-top:1px solid var(--line);padding-top:18px;padding-bottom:28px;color:var(--soft);font-size:14px}
+footer .in{max-width:1180px;margin:0 auto}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="in">
+  <h1>GeoGiant</h1>
+  <p>Geography games for people who stare at maps for fun.</p>
+</div></header>
+<main class="band"><div class="in">
+  <h2>Games</h2>
+  <div class="grid">
+    <a class="card" href="games/flag-fusion/index.html">
+      <div class="pic" id="ffPreview" aria-hidden="true"></div>
+      <div class="body">
+        <h3>Flag Fusion</h3>
+        <p>One flag stitched from three countries: the structure of one, the emblem of another and the colours of a third. Name all three.</p>
+        <span class="play">Play now →</span>
+      </div>
+    </a>
+    <div class="card soon">
+      <div class="pic">Next game coming soon</div>
+      <div class="body"><h3>More games</h3><p>New geography games will be added here.</p></div>
+    </div>
+  </div>
+</div></main>
+<footer class="band"><div class="in">Flag artwork from the open-source flag-icons project (MIT licence).</div></footer>
+<script src="games/flag-fusion/js/structure.js"></script>
+<script src="games/flag-fusion/js/countries.js"></script>
+<script src="games/flag-fusion/js/built.js"></script>
+<script src="games/flag-fusion/js/engine.js"></script>
+<script>
+{
+  try {
+    const E = window.FFEngine;
+    const r = E.newRound();
+    document.getElementById('ffPreview').innerHTML = E.render(r, 600, 400, 'games/flag-fusion/assets/emblems/');
+  } catch (e) { /* the card still works without its preview */ }
+}
+</script>
+</body>
+</html>

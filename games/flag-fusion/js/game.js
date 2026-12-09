@@ -2,6 +2,7 @@
 {
   const E = window.FFEngine;
   const { RULES, PARTS } = E;
+  const SFX = window.FFSound || new Proxy({}, { get: () => () => {} });
   const $ = (s, r) => (r || document).querySelector(s);
   const FLAGS = 'assets/flags/';
   const BEST_KEY = 'flagfusion.best';
@@ -134,6 +135,9 @@
     } else if (state.errors >= RULES.MAX_ERRORS) {
       state.phase = 'over';
     }
+    if (state.phase === 'reveal') (state.potential === RULES.PERFECT ? SFX.perfect : SFX.solved)();
+    else if (state.phase === 'over') SFX.over();
+    else if (wrong) SFX.wrong();
     render(false);
     if (state.phase === 'guess') {
       const first = PARTS.find((p) => !state.solved[p]);
@@ -147,15 +151,18 @@
     if (state.phase === 'over') { state.phase = 'final'; render(false); return; }
     if (state.phase !== 'reveal') return;
     state.roundNo++;
+    SFX.unfurl();
     startRound(true);
   }
   function useHint(part) {
     if (state.phase !== 'guess' || state.hinted[part] || state.hintsLeft <= 0) return;
     state.hinted[part] = true;
     state.hintsLeft--;
+    SFX.hint();
     render(false);
   }
   function restart() {
+    SFX.unfurl();
     state = freshState();
     startRound(true);
   }
@@ -188,6 +195,7 @@
   }
   function choose(part, code) {
     state.answers[part] = code;
+    SFX.select();
     const input = $('#in-' + part);
     input.dataset.typing = '';
     input.value = E.byCode[code].name;
@@ -234,6 +242,11 @@
   $('#guess').addEventListener('submit', (e) => { e.preventDefault(); lockIn(); });
   $('#next').addEventListener('click', next);
   $('#again').addEventListener('click', restart);
+  if (!/\/games\//.test(location.pathname)) { const h = $('.home'); if (h) h.hidden = true; }
+  const muteBtn = $('#mute');
+  const showMute = () => { muteBtn.setAttribute('aria-pressed', String(SFX.muted)); muteBtn.title = SFX.muted ? 'Sound off' : 'Sound on'; muteBtn.classList.toggle('off', !!SFX.muted); };
+  muteBtn.addEventListener('click', () => { SFX.setMuted(!SFX.muted); showMute(); });
+  showMute();
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Enter' && state.phase !== 'guess' && !e.target.closest('button')) { e.preventDefault(); if (state.phase === 'final') restart(); else next(); }
   });

@@ -3,10 +3,15 @@
 Fun geography quiz games. Each game lives in its own folder under `games/` and is a static page
 (plain HTML, CSS and JavaScript, no build step needed to play).
 
+## Playing it
+Open `index.html` (the GeoGiant home page) in a browser, or host the repo with GitHub Pages
+(Settings → Pages → Deploy from a branch → `main`, folder `/`). The site is plain static files.
+
 ## Games
 - `games/flag-fusion/` — Flag Fusion: one flag fused from three sovereign countries
   (structure, emblem, colours). Endless mode, 100 points per flag minus 10 per wrong part,
-  run ends after 5 errors, 3 first-letter hints per run.
+  a wrong part costs 10 points and one error and you retry until solved, run ends after 5 errors,
+  3 first-letter hints per run, synthesised sound effects with a mute button.
 
 ## Flag Fusion files
 - `js/structure.js` — structure templates (bands, crosses, triangles...) and the SVG renderer
@@ -14,6 +19,7 @@ Fun geography quiz games. Each game lives in its own folder under `games/` and i
 - `js/built.js` — generated: real artwork colours and emblem sizes
 - `js/engine.js` — rules: fairness groups, round generation, scoring, search (works in Node too)
 - `js/game.js` — the page controller
+- `js/sound.js` — sound effects made with the Web Audio API (no sound files)
 - `assets/emblems/*.webp` — emblems cut out of the real flags (generated)
 - `assets/flags/*.webp` — real flags shown when answers are revealed (generated)
 
