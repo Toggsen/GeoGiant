@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flag Fusion</title>
+<meta name="claude:search" content="Flag Fusion is an endless geography quiz. Each round shows one flag stitched together from three real flags: the layout of one country, the emblem of another and the colours of a third, and the player names all three. It looks like a flag on a pole above three answer cards with hints, a score and an error counter, like a flag quiz or vexillology puzzle.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="top band">
+  <div class="brand">
+    <h1>Flag Fusion</h1>
+    <p class="tag">One flag, three countries. Name each part.</p>
+  </div>
+  <dl class="stats" aria-live="polite">
+    <div><dt>Score</dt><dd id="score" class="num">0</dd></div>
+    <div><dt>Flag</dt><dd id="roundNo" class="num">1</dd></div>
+    <div><dt>Errors</dt><dd id="errors" class="pips" aria-label="0 of 5 errors"></dd></div>
+    <div><dt>Hints</dt><dd id="hints" class="pips" aria-label="3 hints left"></dd></div>
+  </dl>
+</header>
+
+<main class="board band">
+  <section class="stage" aria-label="Fused flag">
+    <div class="mast">
+      <div class="pole" aria-hidden="true"><span class="finial"></span></div>
+      <div class="cloth" id="cloth">
+        <div id="flag" class="flag"></div>
+        <div class="sheen" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p id="verdict" class="verdict" aria-live="polite"></p>
+  </section>
+
+  <section class="parts" aria-label="Your answers">
+    <form id="guess" autocomplete="off">
+      <div class="part" data-part="structure">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><rect width="10" height="20" fill="currentColor" opacity=".9"/><rect x="10" width="10" height="20" fill="currentColor" opacity=".45"/><rect x="20" width="10" height="20" fill="currentColor" opacity=".2"/></svg>
+          <div><h2>Structure</h2><p>Layout: stripes, crosses, triangles</p></div>
+          <button type="button" class="hint" data-part="structure">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-structure" class="pick" data-part="structure" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-structure" aria-autocomplete="list"><ul id="list-structure" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="part" data-part="emblem">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><polygon fill="currentColor" points="15,1.5 17.6,7.6 24.2,8.1 19.2,12.4 20.7,18.8 15,15.4 9.3,18.8 10.8,12.4 5.8,8.1 12.4,7.6"/></svg>
+          <div><h2>Emblem</h2><p>The symbol or coat of arms</p></div>
+          <button type="button" class="hint" data-part="emblem">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-emblem" class="pick" data-part="emblem" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-emblem" aria-autocomplete="list"><ul id="list-emblem" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="part" data-part="colors">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><circle cx="7" cy="10" r="6" fill="#e0301e"/><circle cx="15" cy="10" r="6" fill="#ffc400"/><circle cx="23" cy="10" r="6" fill="#1d5fd0"/></svg>
+          <div><h2>Colours</h2><p>The whole set of colours</p></div>
+          <button type="button" class="hint" data-part="colors">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-colors" class="pick" data-part="colors" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-colors" aria-autocomplete="list"><ul id="list-colors" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="lock" class="go" disabled>Lock in</button>
+        <button type="button" id="next" class="go" hidden>Next flag</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<section class="rules band">
+  <details>
+    <summary>How it works</summary>
+    <ul>
+      <li>Every flag is fused from three different sovereign countries: the structure of one, the emblem of a second and the colours of a third.</li>
+      <li>Name all three right for 100 points. Each wrong part costs 10 points and counts as one error. The run ends after 5 errors.</li>
+      <li>You get 3 hints per run. A hint shows the first letter of one part's country.</li>
+      <li>Flags that share an identical layout, colour set or emblem count as the same answer, so any of them is accepted. One flag never mixes parts that could be confused that way.</li>
+      <li>Flag artwork for emblems and answers comes from the open-source flag-icons set (MIT licence).</li>
+    </ul>
+  </details>
+</section>
+
+<div id="over" class="over" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <h2 id="overTitle">Run over</h2>
+    <p class="big num" id="finalScore">0</p>
+    <p id="overLine"></p>
+    <button type="button" id="again" class="go">Play again</button>
+  </div>
+</div>
+
+<script src="js/structure.js"></script>
+<script src="js/countries.js"></script>
+<script src="js/built.js"></script>
+<script src="js/engine.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
