@@ -80,7 +80,9 @@
   // where the new emblem goes: the base flag's own emblem spot, or the usual spot for one
   function placement(a) {
     let cx, cy, hf;
-    if (a.emblem) {
+    if (a.emblem && a.emblem.box[3] - a.emblem.box[1] > 0.8) {
+      [cx, cy, hf] = [0.5, 0.5, 0.62]; // a full-height band (Belarus' ornament): use the middle instead
+    } else if (a.emblem) {
       const [x0, y0, x1, y1] = a.emblem.box;
       cx = (x0 + x1) / 2; cy = (y0 + y1) / 2; hf = y1 - y0;
     } else {
