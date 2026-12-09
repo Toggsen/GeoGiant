@@ -1,11 +1,13 @@
-// Flag Fusion: page controller.
+// Page controller shared by Flag Fusion and Fragments. A page can set window.GAME_CONFIG
+// ({ engine, flags, bestKey, perfect }) before loading this file; the defaults are Flag Fusion's.
 {
-  const E = window.FFEngine;
+  const CFG = window.GAME_CONFIG || {};
+  const E = window[CFG.engine || 'FFEngine'];
   const { RULES, PARTS } = E;
   const SFX = window.FFSound || new Proxy({}, { get: () => () => {} });
   const $ = (s, r) => (r || document).querySelector(s);
-  const FLAGS = 'assets/flags/';
-  const BEST_KEY = 'flagfusion.best';
+  const FLAGS = CFG.flags || 'assets/flags/';
+  const BEST_KEY = CFG.bestKey || 'flagfusion.best';
   const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
   let state;
@@ -30,7 +32,7 @@
     state.phase = 'guess';
     document.querySelectorAll('.pick').forEach((i) => { i.dataset.typing = ''; });
     render(animate);
-    const first = $('#in-structure');
+    const first = $('#in-' + PARTS[0]);
     if (first && window.matchMedia('(min-width: 900px)').matches) first.focus({ preventScroll: true });
   }
 
@@ -76,7 +78,8 @@
           const shown = others.slice(0, 4).join(', ');
           also = `<div class="also">Also accepted: ${esc(shown)}${others.length > 4 ? ` and ${others.length - 4} more` : ''}</div>`;
         }
-        ans.innerHTML = `<img src="${FLAGS}${src.code}.webp" alt="Flag of ${esc(src.name)}"><div><div class="res ${ok ? 'ok' : 'bad'}">${ok ? '' : 'Answer: '}${esc(src.name)}</div>${also}</div>`;
+        const what = E.label ? `<div class="what">${esc(E.label(state.round, part))}</div>` : '';
+        ans.innerHTML = `<img src="${FLAGS}${src.code}.webp" alt="Flag of ${esc(src.name)}"><div><div class="res ${ok ? 'ok' : 'bad'}">${ok ? '' : 'Answer: '}${esc(src.name)}</div>${what}${also}</div>`;
       } else ans.innerHTML = '';
     }
     $('#lock').hidden = reveal;
@@ -87,7 +90,7 @@
     const left = RULES.MAX_ERRORS - state.errors;
     const leftText = left > 0 ? `${left} error${left === 1 ? '' : 's'} left in this run.` : 'That was your last error.';
     if (state.phase === 'reveal') {
-      const head = state.potential === RULES.PERFECT ? 'Perfect fusion!' : 'Solved';
+      const head = state.potential === RULES.PERFECT ? (CFG.perfect || 'Perfect fusion!') : 'Solved';
       v.innerHTML = `${head} <span class="pts">+${state.potential}</span><small>${leftText}</small>`;
     } else if (state.phase === 'over' || state.phase === 'final') {
       v.innerHTML = `Out of errors<small>Here is how this flag was made.</small>`;
@@ -254,7 +257,8 @@
 
   // ---------- boot (keeps a run alive across page updates) ----------
   function start(saved) {
-    if (saved && saved.round && E.byCode[saved.round.A] && E.byCode[saved.round.B] && E.byCode[saved.round.C]) {
+    const ok = saved && saved.round && (E.valid ? E.valid(saved.round) : E.byCode[saved.round.A] && E.byCode[saved.round.B] && E.byCode[saved.round.C]);
+    if (ok) {
       state = Object.assign(freshState(), saved);
       render(false);
     } else {

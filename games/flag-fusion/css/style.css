@@ -103,3 +103,4 @@ button:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 @media(max-width:900px){.board{grid-template-columns:minmax(0,1fr)}.parts form{grid-template-columns:repeat(3,minmax(0,1fr))}.actions{grid-column:1/-1}.verdict{min-height:0}}
 @media(max-width:720px){.parts form{grid-template-columns:minmax(0,1fr)}.stats{gap:8px 18px}.stats dd{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.cloth.unfurl,.bump{animation:none}}
+.answer .what{font-size:13px;font-weight:600;color:var(--ink)}

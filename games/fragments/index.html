@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fragments</title>
+<meta name="claude:search" content="Fragments is an endless geography quiz. Each round shows a real flag with its own emblem removed and a new emblem built from pieces of two other countries' coats of arms, such as a Mexican eagle between the Spanish pillars, and the player names all three countries. It looks like a flag on a pole above three answer cards with hints, a score and an error counter, like a flag quiz or vexillology puzzle.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%222%22 width=%223%22 height=%2228%22 rx=%221.5%22 fill=%22%236d737b%22/%3E%3Cpath d=%22M7 4h20v14H7z%22 fill=%22%23e0301e%22/%3E%3Cpath d=%22M7 11h20v7H7z%22 fill=%22%23ffc400%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../flag-fusion/css/style.css">
+</head>
+<body>
+<header class="top band">
+  <div class="brand">
+    <a class="home" href="../../index.html">GeoGiant</a>
+    <h1>Fragments</h1>
+    <p class="tag">One flag, one emblem in two pieces. Name all three countries.</p>
+  </div>
+  <dl class="stats" aria-live="polite">
+    <div><dt>Score</dt><dd id="score" class="num">0</dd></div>
+    <div><dt>Flag</dt><dd id="roundNo" class="num">1</dd></div>
+    <div><dt>Errors</dt><dd id="errors" class="pips" aria-label="0 of 5 errors"></dd></div>
+    <div><dt>Hints</dt><dd id="hints" class="pips" aria-label="3 hints left"></dd></div>
+    <div><dt>Sound</dt><dd><button type="button" id="mute" class="mute" aria-pressed="false" aria-label="Mute sound"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="waves" d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="cross" d="M16.5 9.5l5 5M21.5 9.5l-5 5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></dd></div>
+  </dl>
+</header>
+
+<main class="board band">
+  <section class="stage" aria-label="Flag with a pieced-together emblem">
+    <div class="mast">
+      <div class="pole" aria-hidden="true"><span class="finial"></span></div>
+      <div class="cloth" id="cloth">
+        <div id="flag" class="flag"></div>
+        <div class="sheen" aria-hidden="true"></div>
+      </div>
+    </div>
+    <p id="verdict" class="verdict" aria-live="polite"></p>
+  </section>
+
+  <section class="parts" aria-label="Your answers">
+    <form id="guess" autocomplete="off">
+      <div class="part" data-part="base">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><rect width="30" height="7" fill="currentColor" opacity=".9"/><rect y="7" width="30" height="6" fill="currentColor" opacity=".45"/><rect y="13" width="30" height="7" fill="currentColor" opacity=".2"/></svg>
+          <div><h2>Base flag</h2><p>Stripes, shapes and colours, its emblem removed</p></div>
+          <button type="button" class="hint" data-part="base">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-base" class="pick" data-part="base" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-base" aria-autocomplete="list"><ul id="list-base" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="part" data-part="top">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><path d="M7 16h16l2-11-6 5-4-8-4 8-6-5z" fill="currentColor"/></svg>
+          <div><h2>Top piece</h2><p>An emblem piece on top or in front</p></div>
+          <button type="button" class="hint" data-part="top">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-top" class="pick" data-part="top" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-top" aria-autocomplete="list"><ul id="list-top" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="part" data-part="bottom">
+        <div class="head">
+          <svg class="icon" viewBox="0 0 30 20" aria-hidden="true"><rect x="4" y="3" width="4" height="15" fill="currentColor"/><rect x="22" y="3" width="4" height="15" fill="currentColor"/><rect x="2.5" y="2" width="7" height="2" fill="currentColor"/><rect x="20.5" y="2" width="7" height="2" fill="currentColor"/><circle cx="15" cy="11" r="4" fill="currentColor" opacity=".45"/></svg>
+          <div><h2>Bottom piece</h2><p>An emblem piece underneath or around it</p></div>
+          <button type="button" class="hint" data-part="bottom">Hint</button>
+        </div>
+        <div class="pickwrap"><input id="in-bottom" class="pick" data-part="bottom" placeholder="Which country?" role="combobox" aria-expanded="false" aria-controls="list-bottom" aria-autocomplete="list"><ul id="list-bottom" class="list" role="listbox" hidden></ul></div>
+        <p class="clue"></p><div class="answer"></div>
+      </div>
+      <div class="actions">
+        <button type="submit" id="lock" class="go" disabled>Lock in</button>
+        <button type="button" id="next" class="go" hidden>Next flag</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<section class="rules band">
+  <details>
+    <summary>How it works</summary>
+    <ul>
+      <li>The base flag is a real flag with its own emblem removed: its stripes, shapes and colours. Even a flag that has no emblem can get one here.</li>
+      <li>The new emblem is built from pieces of two other countries' emblems, in their real colours. The top piece sits on top or in front (a crown, a condor, an eagle). The bottom piece sits underneath or around it (a shield, a sun, pillars, a wreath).</li>
+      <li>Each flag starts at 100 points. When you lock in, right parts stay locked and wrong parts are marked without giving away the answer. Every wrong part costs 10 points and one error, and you try again until all three are right. The run ends after 5 errors.</li>
+      <li>You get 3 hints per run. A hint shows the first letter of one part's country.</li>
+      <li>Flags that look the same once their emblem is gone count as the same answer, like Chad and Romania or Italy and Mexico. So do look-alike pieces, like the suns of Argentina and Uruguay. One flag never mixes parts that could be confused that way.</li>
+      <li>Emblem artwork and answer flags come from the open-source flag-icons set (MIT licence).</li>
+    </ul>
+  </details>
+</section>
+
+<div id="over" class="over" hidden>
+  <div class="card" role="dialog" aria-modal="true" aria-labelledby="overTitle">
+    <h2 id="overTitle">Run over</h2>
+    <p class="big num" id="finalScore">0</p>
+    <p id="overLine"></p>
+    <button type="button" id="again" class="go">Play again</button>
+  </div>
+</div>
+
+<script>window.GAME_CONFIG = { engine: 'FragEngine', flags: '../flag-fusion/assets/flags/', bestKey: 'fragments.best', perfect: 'Perfect pieces!' };</script>
+<script src="../flag-fusion/js/structure.js"></script>
+<script src="../flag-fusion/js/countries.js"></script>
+<script src="../flag-fusion/js/built.js"></script>
+<script src="../flag-fusion/js/engine.js"></script>
+<script src="js/pieces.js"></script>
+<script src="js/engine.js"></script>
+<script src="../flag-fusion/js/sound.js"></script>
+<script src="../flag-fusion/js/game.js"></script>
+</body>
+</html>

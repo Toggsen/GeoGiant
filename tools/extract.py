@@ -71,6 +71,48 @@ def snap(meta):
     json.dump(out, open(BUILD + 'snapped.json', 'w'), indent=0)
 
 
+def emblem_mask(m, real_im):
+    """Pixel mask of the emblem on the real flag, plus the RGB image and the diff map."""
+    code = m['code']
+    real = to_rgb_on_gray(real_im)
+    mine = to_rgb_on_gray(render(BUILD + 'struct/' + code + '.svg'))
+    diff = np.abs(real - mine).max(axis=-1)
+    if m.get('key') is not None:
+        keys = [np.array([int((m['P'][i][1] if isinstance(i, int) else i)[j:j + 2], 16) for j in (1, 3, 5)], dtype=np.float32) for i in m['key']]
+        kd = np.min([np.abs(real - kc).max(axis=-1) for kc in keys], axis=0)
+        diff = np.minimum(kd, 255)
+    mask = diff > m.get('th', 48)
+    if m.get('oval'):
+        x0, y0, x1, y1 = boxes_px(m['bb'])[0]
+        yy, xx = np.mgrid[0:H, 0:W]
+        mask = (((xx - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2 + ((yy - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2) <= 1
+    boxes = boxes_px(m['bb'])
+    if boxes:
+        lim = np.zeros_like(mask)
+        for x0, y0, x1, y1 in boxes:
+            lim[y0:y1, x0:x1] = True
+        mask &= lim
+    mask = ndimage.binary_opening(mask, iterations=2)
+    lab, n = ndimage.label(mask)
+    if n:
+        sizes = ndimage.sum(mask, lab, range(1, n + 1))
+        dt = ndimage.distance_transform_edt(mask)
+        thick = ndimage.maximum(dt, lab, range(1, n + 1))
+        keep = np.isin(lab, np.nonzero((sizes >= 60) & (np.array(thick) >= m.get('dt', 3.5)))[0] + 1)
+        mask = keep
+    if m.get('fill'):
+        if m['fill'] is not True:
+            n_close = int(m['fill'])
+            closed = ndimage.binary_closing(np.pad(mask, n_close), iterations=n_close)[n_close:-n_close, n_close:-n_close]
+            mask = mask | ndimage.binary_fill_holes(closed)
+        mask = ndimage.binary_fill_holes(mask)
+    # pick up anti-aliased rims
+    soft = ndimage.binary_dilation(mask, iterations=2) & (diff > 16)
+    mask = mask | soft
+    if boxes:
+        mask &= lim
+    return mask, real, diff
+
 def extract(meta):
     os.makedirs(OUT + 'emblems', exist_ok=True)
     os.makedirs(OUT + 'flags', exist_ok=True)
@@ -83,43 +125,8 @@ def extract(meta):
         thumb.save(OUT + 'flags/' + code + '.webp', 'WEBP', quality=88)
         if not m['E']:
             continue
-        real = to_rgb_on_gray(real_im)
-        mine = to_rgb_on_gray(render(BUILD + 'struct/' + code + '.svg'))
-        diff = np.abs(real - mine).max(axis=-1)
-        if m.get('key') is not None:
-            keys = [np.array([int((m['P'][i][1] if isinstance(i, int) else i)[j:j + 2], 16) for j in (1, 3, 5)], dtype=np.float32) for i in m['key']]
-            kd = np.min([np.abs(real - kc).max(axis=-1) for kc in keys], axis=0)
-            diff = np.minimum(kd, 255)
-        mask = diff > m.get('th', 48)
-        if m.get('oval'):
-            x0, y0, x1, y1 = boxes_px(m['bb'])[0]
-            yy, xx = np.mgrid[0:H, 0:W]
-            mask = (((xx - (x0 + x1) / 2) / ((x1 - x0) / 2)) ** 2 + ((yy - (y0 + y1) / 2) / ((y1 - y0) / 2)) ** 2) <= 1
+        mask, real, diff = emblem_mask(m, real_im)
         boxes = boxes_px(m['bb'])
-        if boxes:
-            lim = np.zeros_like(mask)
-            for x0, y0, x1, y1 in boxes:
-                lim[y0:y1, x0:x1] = True
-            mask &= lim
-        mask = ndimage.binary_opening(mask, iterations=2)
-        lab, n = ndimage.label(mask)
-        if n:
-            sizes = ndimage.sum(mask, lab, range(1, n + 1))
-            dt = ndimage.distance_transform_edt(mask)
-            thick = ndimage.maximum(dt, lab, range(1, n + 1))
-            keep = np.isin(lab, np.nonzero((sizes >= 60) & (np.array(thick) >= m.get('dt', 3.5)))[0] + 1)
-            mask = keep
-        if m.get('fill'):
-            if m['fill'] is not True:
-                n_close = int(m['fill'])
-                closed = ndimage.binary_closing(np.pad(mask, n_close), iterations=n_close)[n_close:-n_close, n_close:-n_close]
-                mask = mask | ndimage.binary_fill_holes(closed)
-            mask = ndimage.binary_fill_holes(mask)
-        # pick up anti-aliased rims
-        soft = ndimage.binary_dilation(mask, iterations=2) & (diff > 16)
-        mask = mask | soft
-        if boxes:
-            mask &= lim
         ys, xs = np.nonzero(mask)
         if len(xs) == 0:
             print('EMPTY', code); continue

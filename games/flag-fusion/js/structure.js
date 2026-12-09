@@ -132,7 +132,8 @@
     }
     const bg = opts.background ? `<rect width="${W}" height="${H}" fill="${opts.background}"/>` : '';
     const attrs = opts.attrs || '';
-    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${attrs}><defs>${defs.join('')}<clipPath id="ffedge"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#ffedge)">${bg}${body}${emblem}</g></svg>`;
+    const overlay = opts.overlay || '';
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" ${attrs}><defs>${defs.join('')}${opts.defs || ''}<clipPath id="ffedge"><rect width="${W}" height="${H}"/></clipPath></defs><g clip-path="url(#ffedge)">${bg}${body}${emblem}${overlay}</g></svg>`;
   }
 
   // ---------- geometry helpers for game logic ----------

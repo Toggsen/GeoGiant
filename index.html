@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GeoGiant</title>
-<meta name="claude:search" content="GeoGiant is a small website of geography quiz games. Its home page lists the games as cards, starting with Flag Fusion, where one flag is stitched together from three countries and the player names each part. A bold red header sits over a white page with a live preview flag on each game card.">
+<meta name="claude:search" content="GeoGiant is a small website of geography quiz games. Its home page lists the games as cards, starting with Flag Fusion, where one flag is stitched together from three countries, and Fragments, where a flag carries an emblem pieced together from two other countries, and the player names each part. A bold red header sits over a white page with a live preview flag on each game card.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 32 32%22%3E%3Crect x=%224%22 y=%222%22 width=%223%22 height=%2228%22 rx=%221.5%22 fill=%22%236d737b%22/%3E%3Cpath d=%22M7 4h20v14H7z%22 fill=%22%23e0301e%22/%3E%3Cpath d=%22M7 11h20v7H7z%22 fill=%22%23ffc400%22/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -63,6 +63,14 @@ footer .in{max-width:1180px;margin:0 auto}
         <span class="play">Play now →</span>
       </div>
     </a>
+    <a class="card" href="games/fragments/index.html">
+      <div class="pic" id="fragPreview" aria-hidden="true"></div>
+      <div class="body">
+        <h3>Fragments</h3>
+        <p>A real flag with its emblem taken away and a new one pieced together from two other countries' emblems. Name the flag and both pieces.</p>
+        <span class="play">Play now →</span>
+      </div>
+    </a>
     <div class="card soon">
       <div class="pic">Next game coming soon</div>
       <div class="body"><h3>More games</h3><p>New geography games will be added here.</p></div>
@@ -74,12 +82,18 @@ footer .in{max-width:1180px;margin:0 auto}
 <script src="games/flag-fusion/js/countries.js"></script>
 <script src="games/flag-fusion/js/built.js"></script>
 <script src="games/flag-fusion/js/engine.js"></script>
+<script src="games/fragments/js/pieces.js"></script>
+<script src="games/fragments/js/engine.js"></script>
 <script>
 {
   try {
     const E = window.FFEngine;
     const r = E.newRound();
     document.getElementById('ffPreview').innerHTML = E.render(r, 600, 400, 'games/flag-fusion/assets/emblems/');
+  } catch (e) { /* the card still works without its preview */ }
+  try {
+    const F = window.FragEngine;
+    document.getElementById('fragPreview').innerHTML = F.render(F.newRound(), 600, 400, 'games/fragments/assets/pieces/');
   } catch (e) { /* the card still works without its preview */ }
 }
 </script>
