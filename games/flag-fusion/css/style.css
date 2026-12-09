@@ -58,7 +58,6 @@ button,input{font:inherit;color:inherit}
 .list{position:absolute;z-index:5;left:0;right:0;top:calc(100% + 4px);margin:0;padding:4px;list-style:none;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 10px 24px rgba(0,0,0,.16);max-height:280px;overflow:auto}
 .list li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:7px;cursor:pointer;font-size:15px}
 .list li[aria-selected=true],.list li:hover{background:var(--panel)}
-.list li img{width:28px;height:21px;border-radius:2px;box-shadow:0 0 0 1px var(--line);flex:none}
 .clue{margin:8px 0 0;font-size:14px;font-weight:600}
 .clue:empty{display:none}
 .clue b{display:inline-grid;place-items:center;min-width:26px;height:26px;margin-left:6px;border-radius:6px;background:var(--yel);color:#15171a;font:800 16px/1 Archivo,sans-serif}
@@ -66,6 +65,8 @@ button,input{font:inherit;color:inherit}
 .answer{margin-top:10px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:10px;align-items:center}
 .answer img{width:64px;height:48px;border-radius:3px;box-shadow:0 0 0 1px var(--line)}
 .answer .res{font-weight:700}
+.tick{width:64px;height:36px;display:grid;place-items:center;border-radius:8px;background:var(--ok);color:#fff;font:800 22px/1 Archivo,sans-serif}
+.tick.bad{background:var(--bad)}
 .answer .res.ok{color:var(--ok)}
 .answer .res.bad{color:var(--bad)}
 .answer .also{font-size:13px;color:var(--soft)}

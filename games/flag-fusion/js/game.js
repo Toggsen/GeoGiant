@@ -11,7 +11,7 @@
 
   function freshState() {
     return { score: 0, errors: 0, hintsLeft: RULES.HINTS, roundNo: 1, perfect: 0, phase: 'guess',
-      round: null, answers: {}, hinted: {}, result: null, recent: [] };
+      round: null, answers: {}, hinted: {}, solved: {}, missed: {}, potential: RULES.PERFECT, tries: 0, result: null, recent: [] };
   }
   function readBest() { try { return +localStorage.getItem(BEST_KEY) || 0; } catch (e) { return 0; } }
   function writeBest(v) { try { localStorage.setItem(BEST_KEY, String(v)); } catch (e) { /* storage unavailable */ } }
@@ -21,6 +21,10 @@
     state.recent = state.recent.concat([state.round.A, state.round.B, state.round.C]).slice(-18);
     state.answers = {};
     state.hinted = {};
+    state.solved = {};
+    state.missed = {};
+    state.potential = RULES.PERFECT;
+    state.tries = 0;
     state.result = null;
     state.phase = 'guess';
     document.querySelectorAll('.pick').forEach((i) => { i.dataset.typing = ''; });
@@ -49,14 +53,21 @@
       const code = state.answers[part];
       input.value = code ? E.byCode[code].name : (input.dataset.typing || '');
       input.classList.toggle('chosen', !!code);
-      input.disabled = reveal;
+      const solved = !!state.solved[part];
+      input.disabled = reveal || solved;
       const src = E.byCode[E.sourceOf(state.round, part)];
-      $('.clue', box).innerHTML = state.hinted[part] ? `Starts with <b>${esc(src.name[0])}</b>` : '';
-      $('.hint', box).disabled = reveal || state.hinted[part] || state.hintsLeft <= 0;
+      $('.clue', box).innerHTML = state.hinted[part] && !solved ? `Starts with <b>${esc(src.name[0])}</b>` : '';
+      $('.hint', box).disabled = reveal || solved || state.hinted[part] || state.hintsLeft <= 0;
       box.classList.remove('ok', 'bad');
       const ans = $('.answer', box);
-      if (reveal && state.result) {
-        const ok = state.result.parts[part];
+      if (!reveal && solved) {
+        box.classList.add('ok');
+        ans.innerHTML = `<div class="tick" aria-hidden="true">✓</div><div class="res ok">Correct</div>`;
+      } else if (!reveal && state.missed[part]) {
+        box.classList.add('bad');
+        ans.innerHTML = `<div class="tick bad" aria-hidden="true">✗</div><div><div class="res bad">Not ${esc(E.byCode[state.missed[part]].name)}</div><div class="also">Try again. This part cost you 10 points.</div></div>`;
+      } else if (reveal) {
+        const ok = !!state.solved[part];
         box.classList.add(ok ? 'ok' : 'bad');
         const others = acc[part].filter((c) => c !== src.code).map((c) => E.byCode[c].name);
         let also = '';
@@ -64,8 +75,7 @@
           const shown = others.slice(0, 4).join(', ');
           also = `<div class="also">Also accepted: ${esc(shown)}${others.length > 4 ? ` and ${others.length - 4} more` : ''}</div>`;
         }
-        const yours = ok || !code ? '' : `<div class="also">You said ${esc(E.byCode[code].name)}</div>`;
-        ans.innerHTML = `<img src="${FLAGS}${src.code}.webp" alt="Flag of ${esc(src.name)}"><div><div class="res ${ok ? 'ok' : 'bad'}">${ok ? 'Right' : 'Wrong'}: ${esc(src.name)}</div>${yours}${also}</div>`;
+        ans.innerHTML = `<img src="${FLAGS}${src.code}.webp" alt="Flag of ${esc(src.name)}"><div><div class="res ${ok ? 'ok' : 'bad'}">${ok ? '' : 'Answer: '}${esc(src.name)}</div>${also}</div>`;
       } else ans.innerHTML = '';
     }
     $('#lock').hidden = reveal;
@@ -73,18 +83,24 @@
     $('#next').textContent = state.phase === 'over' ? 'See final score' : 'Next flag';
     updateLock();
     const v = $('#verdict');
-    if (reveal && state.result) {
-      const w = state.result.wrong;
-      const head = w === 0 ? 'Perfect fusion!' : w === 3 ? 'All three missed' : `${3 - w} of 3 right`;
-      v.innerHTML = `${head} <span class="pts">+${state.result.points}</span><small>${w ? `${w} error${w > 1 ? 's' : ''} added. ` : ''}${RULES.MAX_ERRORS - state.errors > 0 ? `${RULES.MAX_ERRORS - state.errors} error${RULES.MAX_ERRORS - state.errors === 1 ? '' : 's'} left before the run ends.` : 'That was your last error.'}</small>`;
+    const left = RULES.MAX_ERRORS - state.errors;
+    const leftText = left > 0 ? `${left} error${left === 1 ? '' : 's'} left in this run.` : 'That was your last error.';
+    if (state.phase === 'reveal') {
+      const head = state.potential === RULES.PERFECT ? 'Perfect fusion!' : 'Solved';
+      v.innerHTML = `${head} <span class="pts">+${state.potential}</span><small>${leftText}</small>`;
+    } else if (state.phase === 'over' || state.phase === 'final') {
+      v.innerHTML = `Out of errors<small>Here is how this flag was made.</small>`;
+    } else if (state.tries > 0) {
+      const n = PARTS.filter((p) => state.solved[p]).length;
+      v.innerHTML = `${n} of 3 right, keep going<small>This flag is now worth <b class="num">${state.potential}</b> points. ${leftText}</small>`;
     } else {
-      v.innerHTML = `Name the three countries<small>Structure, emblem and colours each come from a different flag.</small>`;
+      v.innerHTML = `Name the three countries<small>This flag is worth <b class="num">${state.potential}</b> points. Each wrong part costs 10.</small>`;
     }
     $('#over').hidden = state.phase !== 'final';
     if (state.phase === 'final') showFinal();
   }
   function updateLock() {
-    $('#lock').disabled = state.phase !== 'guess' || !PARTS.every((p) => state.answers[p]);
+    $('#lock').disabled = state.phase !== 'guess' || !PARTS.every((p) => state.solved[p] || state.answers[p]);
   }
   function showFinal() {
     const best = Math.max(readBest(), state.score);
@@ -97,15 +113,33 @@
 
   // ---------- actions ----------
   function lockIn() {
-    if (state.phase !== 'guess' || !PARTS.every((p) => state.answers[p])) return;
+    if (state.phase !== 'guess' || !PARTS.every((p) => state.solved[p] || state.answers[p])) return;
     closeLists();
     const res = E.check(state.round, state.answers);
     state.result = res;
-    state.score += res.points;
-    state.errors = Math.min(RULES.MAX_ERRORS, state.errors + res.wrong);
-    if (res.wrong === 0) state.perfect++;
-    state.phase = state.errors >= RULES.MAX_ERRORS ? 'over' : 'reveal';
+    state.tries++;
+    state.missed = {};
+    let wrong = 0;
+    for (const p of PARTS) {
+      if (state.solved[p]) continue;
+      if (res.parts[p]) state.solved[p] = true;
+      else { wrong++; state.missed[p] = state.answers[p]; delete state.answers[p]; $('#in-' + p).dataset.typing = ''; }
+    }
+    state.potential = Math.max(0, state.potential - RULES.PENALTY * wrong);
+    state.errors = Math.min(RULES.MAX_ERRORS, state.errors + wrong);
+    if (PARTS.every((p) => state.solved[p])) {
+      state.score += state.potential;
+      if (state.potential === RULES.PERFECT) state.perfect++;
+      state.phase = 'reveal';
+    } else if (state.errors >= RULES.MAX_ERRORS) {
+      state.phase = 'over';
+    }
     render(false);
+    if (state.phase === 'guess') {
+      const first = PARTS.find((p) => !state.solved[p]);
+      $('#in-' + first).focus();
+      return;
+    }
     $('#score').classList.remove('bump'); void $('#score').offsetWidth; $('#score').classList.add('bump');
     $('#next').focus({ preventScroll: true });
   }
@@ -139,7 +173,7 @@
     const items = E.search(input.value, 8);
     active = { part, items, index: items.length ? 0 : -1 };
     list.innerHTML = items.length
-      ? items.map((it, i) => `<li role="option" id="opt-${part}-${i}" data-code="${it.code}" aria-selected="${i === 0}"><img src="${FLAGS}${it.code}.webp" alt="" loading="lazy">${esc(it.name)}</li>`).join('')
+      ? items.map((it, i) => `<li role="option" id="opt-${part}-${i}" data-code="${it.code}" aria-selected="${i === 0}">${esc(it.name)}</li>`).join('')
       : '<li aria-disabled="true">No country matches</li>';
     list.hidden = false;
     input.setAttribute('aria-expanded', 'true');
@@ -161,7 +195,7 @@
     closeLists();
     updateLock();
     const order = PARTS.indexOf(part);
-    const nextEmpty = PARTS.slice(order + 1).concat(PARTS.slice(0, order)).find((p) => !state.answers[p]);
+    const nextEmpty = PARTS.slice(order + 1).concat(PARTS.slice(0, order)).find((p) => !state.answers[p] && !state.solved[p]);
     if (nextEmpty) $('#in-' + nextEmpty).focus();
     else $('#lock').focus();
   }
@@ -216,6 +250,7 @@
     }
   }
   try { window.claude?.hot?.snapshot?.(() => state); } catch (e) { /* not hosted */ }
+  window.FFGame = { get state() { return state; } }; // read-only handle for tests
   if (window.claude?.hot?.ready) window.claude.hot.ready(start);
   else start(window.claude?.hot?.data ?? {});
 }

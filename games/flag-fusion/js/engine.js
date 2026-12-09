@@ -17,7 +17,7 @@
       anchor: c.a || [0.5, 0.5, 0.5],
       structKey: c.sg || S.signature(c.L),
       colorKey: P.map((p) => p[0]).sort().join('+'),
-      emblem: c.E && B.emblems[c.code] ? { w: B.emblems[c.code][0], h: B.emblems[c.code][1], avg: B.emblems[c.code][2] } : null,
+      emblem: c.E && B.emblems[c.code] ? { w: B.emblems[c.code][0], h: B.emblems[c.code][1], avg: B.emblems[c.code][2], box: B.emblems[c.code][3] } : null,
     });
     byCode[c.code] = x;
     return x;
@@ -99,7 +99,8 @@
   function choosePerm(round, rng) {
     const a = byCode[round.A], c = byCode[round.C], e = byCode[round.B].emblem;
     const perms = permutations(a.k);
-    const slot = S.slotAt(a.L, a.anchor[0], a.anchor[1]);
+    const [px, py] = e ? emblemCentre(e) : a.anchor;
+    const slot = S.slotAt(a.L, px, py);
     const scored = perms.map((p) => {
       const bg = slot >= 0 ? c.P[p[slot]][1] : '#808080';
       return { p, d: e ? dist(bg, e.avg) : 999 };
@@ -110,20 +111,24 @@
     return scored[0].p;
   }
 
+  // the emblem keeps the place and size it has on its own flag
+  function emblemCentre(e) { const [x0, y0, x1, y1] = e.box; return [(x0 + x1) / 2, (y0 + y1) / 2]; }
+
   // ---------- drawing ----------
   function render(round, W, H, emblemBase) {
     const a = byCode[round.A], b = byCode[round.B], c = byCode[round.C];
     const colors = round.perm.map((i) => c.P[i][1]);
     let emblem = null;
     if (b.emblem) {
-      const [ax, ay, ah] = a.anchor;
-      let h = ah * H;
+      const [x0, y0, x1, y1] = b.emblem.box;
+      const [cx, cy] = emblemCentre(b.emblem);
+      // the artwork is 4:3, our flag is 3:2: keep the centre and the height, keep the emblem's own shape
+      let h = (y1 - y0) * H;
       let w = h * (b.emblem.w / b.emblem.h);
-      const maxW = Math.min(h * 1.7, W * 0.92);
-      if (w > maxW) { w = maxW; h = w * (b.emblem.h / b.emblem.w); }
-      let x = ax * W - w / 2, y = ay * H - h / 2;
-      x = Math.max(4, Math.min(W - w - 4, x));
-      y = Math.max(4, Math.min(H - h - 4, y));
+      if (w > W * 0.98) { w = W * 0.98; h = w * (b.emblem.h / b.emblem.w); }
+      let x = cx * W - w / 2, y = cy * H - h / 2;
+      x = Math.max(0, Math.min(W - w, x));
+      y = Math.max(0, Math.min(H - h, y));
       emblem = { href: (emblemBase || 'assets/emblems/') + b.code + '.webp', x, y, w, h };
     }
     return S.renderSVG(a.L, colors, W, H, { emblem, attrs: 'role="img" aria-label="A fused flag"' });
