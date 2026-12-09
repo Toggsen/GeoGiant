@@ -17,7 +17,7 @@
       anchor: c.a || [0.5, 0.5, 0.5],
       structKey: c.sg || S.signature(c.L),
       colorKey: P.map((p) => p[0]).sort().join('+'),
-      emblem: c.E && B.emblems[c.code] ? { w: B.emblems[c.code][0], h: B.emblems[c.code][1], avg: B.emblems[c.code][2], box: B.emblems[c.code][3] } : null,
+      emblem: c.E && B.emblems[c.code] ? { w: B.emblems[c.code][0], h: B.emblems[c.code][1], avg: B.emblems[c.code][2], box: B.emblems[c.code][3], ext: B.emblems[c.code][4] || 'webp' } : null,
     });
     byCode[c.code] = x;
     return x;
@@ -129,7 +129,7 @@
       let x = cx * W - w / 2, y = cy * H - h / 2;
       x = Math.max(0, Math.min(W - w, x));
       y = Math.max(0, Math.min(H - h, y));
-      emblem = { href: (emblemBase || 'assets/emblems/') + b.code + '.webp', x, y, w, h };
+      emblem = { href: (emblemBase || 'assets/emblems/') + b.code + '.' + b.emblem.ext, x, y, w, h };
     }
     return S.renderSVG(a.L, colors, W, H, { emblem, attrs: 'role="img" aria-label="A fused flag"' });
   }
@@ -152,6 +152,8 @@
   function search(q, limit) {
     q = normalize(q || '');
     if (!q) return searchIndex.slice(0, limit || 8);
+    // one letter: every country whose name starts with it, nothing else
+    if (q.length === 1) return searchIndex.filter((it) => it.keys[0].startsWith(q)).slice(0, limit || 8);
     const scored = [];
     for (const it of searchIndex) {
       let best = 9;

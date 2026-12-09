@@ -134,8 +134,8 @@
     const base = pieceBase || 'assets/pieces/';
     const r = (v) => Math.round(v * 100) / 100;
     const overlay = '<g filter="url(#fragsep)">' + items.map((it) =>
-      `<image href="${base}${it.p.id}.webp" x="${r(ox + it.x * scale)}" y="${r(oy + it.y * scale)}" width="${r(it.w * scale)}" height="${r(it.h * scale)}" preserveAspectRatio="none"/>`).join('') + '</g>';
-    const defs = '<filter id="fragsep" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000" flood-opacity=".28"/></filter>';
+      `<image href="${base}${it.p.id}.${it.p.ext || 'webp'}" x="${r(ox + it.x * scale)}" y="${r(oy + it.y * scale)}" width="${r(it.w * scale)}" height="${r(it.h * scale)}" preserveAspectRatio="none"/>`).join('') + '</g>';
+    const defs = '<filter id="fragsep" x="-5%" y="-5%" width="110%" height="110%"><feDropShadow dx="0" dy="1.5" stdDeviation="2" flood-color="#000" flood-opacity=".18"/></filter>';
     return S.renderSVG(a.L, colors, W, H, { overlay, defs, attrs: 'role="img" aria-label="A flag with an emblem made of two pieces"' });
   }
 

@@ -180,7 +180,7 @@
   function openList(input) {
     const part = input.dataset.part;
     const list = $('#list-' + part);
-    const items = E.search(input.value, 8);
+    const items = E.search(input.value, 400); // every match; the list scrolls
     active = { part, items, index: items.length ? 0 : -1 };
     list.innerHTML = items.length
       ? items.map((it, i) => `<li role="option" id="opt-${part}-${i}" data-code="${it.code}" aria-selected="${i === 0}">${esc(it.name)}</li>`).join('')
